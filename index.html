@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>المحوّل الشامل</title>
+
+  <!-- خطوط عربية راقية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- مكتبات المعالجة داخل المتصفح -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 15% 12%, #e0f2fe 0%, transparent 45%),
+                     radial-gradient(circle at 85% 18%, #ede9fe 0%, transparent 45%),
+                     radial-gradient(circle at 50% 92%, #fce7f3 0%, transparent 45%),
+                     #f8fafc;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --primary: #2563eb;
+      --accent: #7c3aed;
+      --teal: #0d9488;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: rgba(148, 163, 184, 0.24);
+      --shadow-soft: 0 20px 45px -15px rgba(15, 23, 42, 0.08);
+      --shadow-glow: 0 15px 35px -5px rgba(37, 99, 235, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* الحاوية الرئيسية */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 16px 36px;
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* اسم الموقع في الأعلى فقط بدون شريط */
+    .site-title {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #1e293b 20%, #2563eb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .hero-hint {
+      text-align: center;
+      margin-bottom: 10px;
+      transition: all 0.35s ease;
+    }
+
+    .hero-hint p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* مسرح الدائرة التفاعلية */
+    .hub-stage {
+      position: relative;
+      width: 340px;
+      height: 340px;
+      margin: 8px 0 16px;
+      flex-shrink: 0;
+    }
+
+    /* حلقات ديكورية متمركزة بدقة */
+    .orbit-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      pointer-events: none;
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .orbit-ring.outer {
+      width: 236px;
+      height: 236px;
+      border: 1.5px dashed rgba(99, 102, 241, 0.25);
+    }
+
+    .orbit-ring.inner {
+      width: 164px;
+      height: 164px;
+      border: 1px solid rgba(37, 99, 235, 0.1);
+      background: rgba(255, 255, 255, 0.42);
+    }
+
+    .hub-stage.active .orbit-ring.outer {
+      border-color: rgba(37, 99, 235, 0.42);
+    }
+
+    /* الزر الدائري المركزي متمركز في (50%, 50%) */
+    .core-button {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(145deg, #ffffff, #f1f5f9);
+      box-shadow: 0 20px 40px -10px rgba(37, 99, 235, 0.22),
+                  inset 0 2px 4px rgba(255, 255, 255, 0.95),
+                  0 0 0 6px rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .core-button:hover {
+      transform: translate(-50%, -50%) scale(1.05);
+      box-shadow: var(--shadow-glow), 0 0 0 8px rgba(255, 255, 255, 0.9);
+    }
+
+    .core-button:active {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    .core-plus {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.45);
+    }
+
+    .hub-stage.active .core-plus {
+      background: linear-gradient(135deg, #0d9488, #2563eb);
+    }
+
+    .core-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      max-width: 92px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .core-sub {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* الأيقونات المنبثقة حول الدائرة بتباعد هندسي موحّد تماماً */
+    .radial-node {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 25;
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      background: var(--surface-solid);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.2);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  opacity 0.35s ease,
+                  box-shadow 0.25s ease,
+                  border-color 0.25s ease;
+      pointer-events: none;
+    }
+
+    .hub-stage.active .radial-node {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .radial-node:hover, .radial-node.selected {
+      border-color: var(--primary);
+      box-shadow: 0 14px 30px -6px rgba(37, 99, 235, 0.28);
+    }
+
+    .radial-node.selected {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+    }
+
+    .radial-node.selected .node-title,
+    .radial-node.selected svg {
+      color: #fff;
+    }
+
+    .radial-node.compress-node {
+      border: 1.5px solid #99f6e4;
+      background: linear-gradient(145deg, #ffffff, #f0fdfa);
+    }
+
+    .radial-node.compress-node.selected {
+      background: linear-gradient(135deg, #0d9488, #059669);
+      border-color: #0d9488;
+    }
+
+    .node-icon {
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .compress-node .node-icon {
+      color: var(--teal);
+    }
+
+    .node-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    /* بطاقة معلومات الملف والمعالجة */
+    .workspace-card {
+      width: 100%;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: slideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .workspace-card.visible {
+      display: flex;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .file-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f1f5f9;
+      padding: 12px 14px;
+      border-radius: 16px;
+      gap: 10px;
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .file-type-pill {
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #dbeafe;
+      color: #1d4ed8;
+      white-space: nowrap;
+    }
+
+    .file-name-text {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-size-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .change-file-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .change-file-btn:hover {
+      background: #f8fafc;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* لوحة خيارات الأداة المختارة */
+    .tool-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 2px;
+    }
+
+    .tool-panel.visible {
+      display: flex;
+    }
+
+    .tool-header h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .quality-control {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .quality-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 24px -6px rgba(37, 99, 235, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 28px -6px rgba(37, 99, 235, 0.45);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* صندوق النتيجة والتحميل */
+    .result-box {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .result-box.visible {
+      display: flex;
+    }
+
+    .result-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: #166534;
+      font-weight: 600;
+    }
+
+    .download-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 20px -5px rgba(22, 163, 74, 0.35);
+      transition: background 0.2s;
+    }
+
+    .download-btn:hover {
+      background: #15803d;
+    }
+
+    .text-preview {
+      width: 100%;
+      max-height: 150px;
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid #dcfce7;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    /* شريط الأقسام المدعومة أسفل الشاشة */
+    .supported-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .chip svg {
+      color: var(--primary);
+    }
+
+    /* رسالة تنبيه لطيفة */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+      z-index: 100;
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <main>
+    <!-- اسم الموقع فقط في الأعلى -->
+    <h1 class="site-title">المحوّل الشامل</h1>
+
+    <div class="hero-hint" id="heroHint">
+      <p>اضغط على علامة الإضافة لإرفاق صورة أو مستند PDF أو صوت أو فيديو</p>
+    </div>
+
+    <!-- المحور الدائري التفاعلي -->
+    <div class="hub-stage" id="hubStage">
+      <div class="orbit-ring outer"></div>
+      <div class="orbit-ring inner"></div>
+
+      <!-- حاوية الأيقونات المنبثقة -->
+      <div id="radialContainer"></div>
+
+      <!-- زر الإرفاق المركزي -->
+      <button type="button" class="core-button" id="coreBtn" aria-label="إرفاق ملف">
+        <div class="core-plus" id="coreIcon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </div>
+        <span class="core-label" id="coreLabel">إرفاق ملف</span>
+        <span class="core-sub" id="coreSub">اضغط للاختيار</span>
+      </button>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*,application/pdf,audio/*,video/*" />
+
+    <!-- شريط الأنواع المدعومة -->
+    <div class="supported-strip" id="supportedStrip">
+      <span class="chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        صور (PNG / JPG / WEBP)
+      </span>
+      <span class="chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        مستندات PDF
+      </span>
+      <span class="chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        صوتيات
+      </span>
+      <span class="chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        فيديو
+      </span>
+    </div>
+
+    <!-- بطاقة العمل والمعالجة -->
+    <section class="workspace-card" id="workspaceCard">
+      <div class="file-meta-bar">
+        <div class="file-info">
+          <span class="file-type-pill" id="fileCategoryBadge">صورة</span>
+          <div>
+            <div class="file-name-text" id="fileNameDisplay">example.jpg</div>
+            <div class="file-size-text" id="fileSizeDisplay">0 KB</div>
+          </div>
+        </div>
+        <button type="button" class="change-file-btn" id="changeFileBtn">تغيير الملف</button>
+      </div>
+
+      <!-- خيارات الأداة المختارة -->
+      <div class="tool-panel" id="toolPanel">
+        <div class="tool-header">
+          <h3 id="selectedToolTitle">اختر أداة من الدائرة أعلاه</h3>
+        </div>
+
+        <div class="quality-control" id="qualityBox" style="display:none;">
+          <div class="quality-row">
+            <span>مستوى الضغط وتقليل المساحة</span>
+            <span id="qualityValueText">70%</span>
+          </div>
+          <input type="range" id="qualitySlider" min="15" max="95" value="70" />
+        </div>
+
+        <button type="button" class="action-btn" id="executeBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span id="executeBtnText">بدء المعالجة الآن</span>
+        </button>
+      </div>
+
+      <!-- النتيجة -->
+      <div class="result-box" id="resultBox">
+        <div class="result-stats">
+          <span id="resultSummary">تمت العملية بنجاح</span>
+          <span id="resultSizeDiff"></span>
+        </div>
+        <div class="text-preview" id="textPreview" style="display:none;"></div>
+        <a href="#" class="download-btn" id="downloadLink" download="converted-file">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span id="downloadBtnText">تنزيل الملف الجاهز</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const ICONS = {
+      image: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+      pdf: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+      txt: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>`,
+      audio: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+      video: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
+      compress: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`
+    };
+
+    const TOOLS_BY_CATEGORY = {
+      image: [
+        { id: 'img-png', label: 'PNG', fullTitle: 'تحويل الصورة إلى صيغة PNG عالية الدقة', icon: ICONS.image, hasQuality: false },
+        { id: 'img-jpg', label: 'JPG', fullTitle: 'تحويل الصورة إلى صيغة JPG خفيفة', icon: ICONS.image, hasQuality: true },
+        { id: 'img-webp', label: 'WEBP', fullTitle: 'تحويل الصورة إلى صيغة WEBP الحديثة', icon: ICONS.image, hasQuality: true },
+        { id: 'img-pdf', label: 'PDF', fullTitle: 'تحويل الصورة إلى مستند PDF جاهز', icon: ICONS.pdf, hasQuality: false },
+        { id: 'compress', label: 'تقليل المساحة', fullTitle: 'ضغط وتقليل حجم الصورة بذكاء', icon: ICONS.compress, hasQuality: true, isCompress: true }
+      ],
+      pdf: [
+        { id: 'pdf-txt', label: 'TXT نص', fullTitle: 'استخراج النصوص من ملف PDF إلى TXT', icon: ICONS.txt, hasQuality: false },
+        { id: 'pdf-jpg', label: 'صور JPG', fullTitle: 'تحويل الصفحة الأولى من PDF إلى صورة JPG', icon: ICONS.image, hasQuality: true },
+        { id: 'pdf-png', label: 'صور PNG', fullTitle: 'تحويل الصفحة الأولى من PDF إلى صورة PNG', icon: ICONS.image, hasQuality: false },
+        { id: 'compress', label: 'تقليل المساحة', fullTitle: 'ضغط وتقليل مساحة ملف PDF', icon: ICONS.compress, hasQuality: true, isCompress: true }
+      ],
+      audio: [
+        { id: 'aud-wav', label: 'WAV', fullTitle: 'تحويل المقطع الصوتي إلى WAV نقي', icon: ICONS.audio, hasQuality: false },
+        { id: 'aud-ogg', label: 'OGG', fullTitle: 'تحويل المقطع الصوتي إلى صيغة OGG', icon: ICONS.audio, hasQuality: false },
+        { id: 'compress', label: 'تقليل المساحة', fullTitle: 'تقليل مساحة المقطع الصوتي (ضغط معدل العينة)', icon: ICONS.compress, hasQuality: true, isCompress: true }
+      ],
+      video: [
+        { id: 'vid-audio', label: 'صوت WAV', fullTitle: 'استخراج الصوت من الفيديو وحفظه كملف صوتي', icon: ICONS.audio, hasQuality: false },
+        { id: 'vid-frame', label: 'لقطة JPG', fullTitle: 'التقاط صورة عالية الجودة من الفيديو', icon: ICONS.image, hasQuality: true },
+        { id: 'compress', label: 'تقليل المساحة', fullTitle: 'ضغط وتقليل مساحة الفيديو', icon: ICONS.compress, hasQuality: true, isCompress: true }
+      ]
+    };
+
+    const CATEGORY_NAMES = {
+      image: 'صورة',
+      pdf: 'مستند PDF',
+      audio: 'ملف صوتي',
+      video: 'فيديو'
+    };
+
+    const hubStage = document.getElementById('hubStage');
+    const radialContainer = document.getElementById('radialContainer');
+    const coreBtn = document.getElementById('coreBtn');
+    const coreLabel = document.getElementById('coreLabel');
+    const coreSub = document.getElementById('coreSub');
+    const fileInput = document.getElementById('fileInput');
+    const supportedStrip = document.getElementById('supportedStrip');
+    const heroHint = document.getElementById('heroHint');
+    const workspaceCard = document.getElementById('workspaceCard');
+    const fileCategoryBadge = document.getElementById('fileCategoryBadge');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const fileSizeDisplay = document.getElementById('fileSizeDisplay');
+    const changeFileBtn = document.getElementById('changeFileBtn');
+    const toolPanel = document.getElementById('toolPanel');
+    const selectedToolTitle = document.getElementById('selectedToolTitle');
+    const qualityBox = document.getElementById('qualityBox');
+    const qualitySlider = document.getElementById('qualitySlider');
+    const qualityValueText = document.getElementById('qualityValueText');
+    const executeBtn = document.getElementById('executeBtn');
+    const executeBtnText = document.getElementById('executeBtnText');
+    const resultBox = document.getElementById('resultBox');
+    const resultSummary = document.getElementById('resultSummary');
+    const resultSizeDiff = document.getElementById('resultSizeDiff');
+    const textPreview = document.getElementById('textPreview');
+    const downloadLink = document.getElementById('downloadLink');
+    const downloadBtnText = document.getElementById('downloadBtnText');
+    const toastEl = document.getElementById('toast');
+
+    let currentFile = null;
+    let currentCategory = null;
+    let selectedTool = null;
+    let currentObjectUrl = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 3000);
+    }
+
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function detectCategory(file) {
+      const type = file.type.toLowerCase();
+      const name = file.name.toLowerCase();
+      if (type.startsWith('image/')) return 'image';
+      if (type === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
+      if (type.startsWith('audio/')) return 'audio';
+      if (type.startsWith('video/')) return 'video';
+      return null;
+    }
+
+    coreBtn.addEventListener('click', () => fileInput.click());
+    changeFileBtn.addEventListener('click', () => fileInput.click());
+
+    qualitySlider.addEventListener('input', () => {
+      qualityValueText.textContent = qualitySlider.value + '%';
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const category = detectCategory(file);
+      if (!category) {
+        showToast('صيغة الملف غير مدعومة حالياً، اختر صورة أو PDF أو صوت أو فيديو');
+        return;
+      }
+
+      currentFile = file;
+      currentCategory = category;
+      selectedTool = null;
+
+      supportedStrip.style.display = 'none';
+      heroHint.querySelector('p').textContent = 'اختر الأداة المطلوبة من حول الدائرة';
+
+      coreLabel.textContent = CATEGORY_NAMES[category];
+      coreSub.textContent = 'تغيير الملف';
+
+      fileCategoryBadge.textContent = CATEGORY_NAMES[category];
+      fileNameDisplay.textContent = file.name;
+      fileSizeDisplay.textContent = formatBytes(file.size);
+
+      workspaceCard.classList.add('visible');
+      toolPanel.classList.remove('visible');
+      resultBox.classList.remove('visible');
+
+      renderRadialNodes(category);
+    });
+
+    // توزيع هندسي متساوٍ وموحد المسافة تماماً حول مركز الدائرة (50%, 50%)
+    function renderRadialNodes(category) {
+      radialContainer.innerHTML = '';
+      hubStage.classList.remove('active');
+
+      const tools = TOOLS_BY_CATEGORY[category];
+      const radius = 118; // مسافة موحدة 118px من مركز الدائرة إلى مركز كل أداة
+      const startAngle = -90; // البدء من الأعلى تماماً
+      const step = 360 / tools.length;
+
+      tools.forEach((tool, index) => {
+        const angleDeg = startAngle + (index * step);
+        const angleRad = (angleDeg * Math.PI) / 180;
+        const x = +(radius * Math.cos(angleRad)).toFixed(2);
+        const y = +(radius * Math.sin(angleRad)).toFixed(2);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'radial-node' + (tool.isCompress ? ' compress-node' : '');
+        btn.innerHTML = `
+          <span class="node-icon">${tool.icon}</span>
+          <span class="node-title">${tool.label}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.radial-node').forEach(n => n.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectTool(tool);
+        });
+
+        radialContainer.appendChild(btn);
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            btn.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(1)`;
+          });
+        });
+      });
+
+      requestAnimationFrame(() => {
+        hubStage.classList.add('active');
+      });
+    }
+
+    function selectTool(tool) {
+      selectedTool = tool;
+      selectedToolTitle.textContent = tool.fullTitle;
+      qualityBox.style.display = tool.hasQuality ? 'flex' : 'none';
+      resultBox.classList.remove('visible');
+      toolPanel.classList.add('visible');
+      executeBtnText.textContent = tool.isCompress ? 'ضغط وتقليل المساحة الآن' : 'تنفيذ التحويل الآن';
+    }
+
+    executeBtn.addEventListener('click', async () => {
+      if (!currentFile || !selectedTool) return;
+
+      executeBtn.disabled = true;
+      executeBtnText.textContent = 'جاري المعالجة...';
+      resultBox.classList.remove('visible');
+      textPreview.style.display = 'none';
+
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+      }
+
+      try {
+        const baseName = currentFile.name.replace(/\.[^/.]+$/, '');
+        const quality = parseInt(qualitySlider.value, 10) / 100;
+
+        if (currentCategory === 'image') {
+          if (selectedTool.id === 'img-pdf') {
+            const imgDataUrl = await readFileAsDataURL(currentFile);
+            const img = await loadImage(imgDataUrl);
+            const { jsPDF } = window.jspdf;
+            const orientation = img.width > img.height ? 'l' : 'p';
+            const pdf = new jsPDF({ orientation, unit: 'px', format: [img.width, img.height] });
+            pdf.addImage(imgDataUrl, 'JPEG', 0, 0, img.width, img.height);
+            const blob = pdf.output('blob');
+            presentResult(blob, `${baseName}.pdf`);
+          } else {
+            let targetMime = 'image/png';
+            let ext = 'png';
+            if (selectedTool.id === 'img-jpg') { targetMime = 'image/jpeg'; ext = 'jpg'; }
+            else if (selectedTool.id === 'img-webp') { targetMime = 'image/webp'; ext = 'webp'; }
+            else if (selectedTool.id === 'compress') {
+              targetMime = currentFile.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+              ext = targetMime === 'image/webp' ? 'webp' : 'jpg';
+            }
+
+            const blob = await convertImageCanvas(currentFile, targetMime, quality, selectedTool.id === 'compress');
+            presentResult(blob, `${baseName}_converted.${ext}`);
+          }
+        }
+
+        else if (currentCategory === 'pdf') {
+          const arrayBuffer = await currentFile.arrayBuffer();
+          const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+          if (selectedTool.id === 'pdf-txt') {
+            let fullText = '';
+            for (let i = 1; i <= pdfDoc.numPages; i++) {
+              const page = await pdfDoc.getPage(i);
+              const content = await page.getTextContent();
+              const strings = content.items.map(item => item.str);
+              fullText += `--- صفحة ${i} ---\n` + strings.join(' ') + '\n\n';
+            }
+            const cleanText = fullText.trim() || 'لم يتم العثور على نص قابل للاستخراج (قد يكون الملف ممسوحاً ضوئياً كصور).';
+            const blob = new Blob([cleanText], { type: 'text/plain;charset=utf-8' });
+            textPreview.textContent = cleanText;
+            textPreview.style.display = 'block';
+            presentResult(blob, `${baseName}.txt`);
+          } else if (selectedTool.id === 'pdf-jpg' || selectedTool.id === 'pdf-png') {
+            const page = await pdfDoc.getPage(1);
+            const viewport = page.getViewport({ scale: 2.0 });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            const ctx = canvas.getContext('2d');
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            const mime = selectedTool.id === 'pdf-jpg' ? 'image/jpeg' : 'image/png';
+            const ext = selectedTool.id === 'pdf-jpg' ? 'jpg' : 'png';
+            const blob = await new Promise(res => canvas.toBlob(res, mime, quality));
+            presentResult(blob, `${baseName}_page1.${ext}`);
+          } else if (selectedTool.id === 'compress') {
+            const { jsPDF } = window.jspdf;
+            let outPdf = null;
+            const scale = Math.max(0.7, quality * 1.4);
+            for (let i = 1; i <= pdfDoc.numPages; i++) {
+              const page = await pdfDoc.getPage(i);
+              const viewport = page.getViewport({ scale });
+              const canvas = document.createElement('canvas');
+              canvas.width = viewport.width;
+              canvas.height = viewport.height;
+              const ctx = canvas.getContext('2d');
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              const imgData = canvas.toDataURL('image/jpeg', quality);
+              const orient = viewport.width > viewport.height ? 'l' : 'p';
+              if (i === 1) {
+                outPdf = new jsPDF({ orientation: orient, unit: 'px', format: [viewport.width, viewport.height] });
+              } else {
+                outPdf.addPage([viewport.width, viewport.height], orient);
+              }
+              outPdf.addImage(imgData, 'JPEG', 0, 0, viewport.width, viewport.height);
+            }
+            const blob = outPdf.output('blob');
+            presentResult(blob, `${baseName}_compressed.pdf`);
+          }
+        }
+
+        else if (currentCategory === 'audio') {
+          const targetRate = selectedTool.id === 'compress'
+            ? Math.max(11025, Math.round(44100 * quality))
+            : 44100;
+          const wavBlob = await convertAudioToWav(currentFile, targetRate);
+          const ext = selectedTool.id === 'aud-ogg' ? 'ogg' : 'wav';
+          presentResult(wavBlob, `${baseName}_processed.${ext}`);
+        }
+
+        else if (currentCategory === 'video') {
+          if (selectedTool.id === 'vid-frame') {
+            const blob = await captureVideoFrame(currentFile, quality);
+            presentResult(blob, `${baseName}_frame.jpg`);
+          } else if (selectedTool.id === 'vid-audio') {
+            const wavBlob = await convertAudioToWav(currentFile, 32000);
+            presentResult(wavBlob, `${baseName}_audio.wav`);
+          } else if (selectedTool.id === 'compress') {
+            const compressedVideo = await compressVideoInBrowser(currentFile, quality);
+            presentResult(compressedVideo, `${baseName}_compressed.webm`);
+          }
+        }
+
+      } catch (err) {
+        console.error(err);
+        showToast('تعذرت معالجة هذا الملف، جرب ملفاً آخر أو صيغة مختلفة');
+      } finally {
+        executeBtn.disabled = false;
+        executeBtnText.textContent = selectedTool.isCompress ? 'ضغط وتقليل المساحة الآن' : 'تنفيذ التحويل الآن';
+      }
+    });
+
+    function presentResult(blob, outputFileName) {
+      currentObjectUrl = URL.createObjectURL(blob);
+      downloadLink.href = currentObjectUrl;
+      downloadLink.download = outputFileName;
+      downloadBtnText.textContent = `تنزيل (${outputFileName})`;
+
+      const oldSize = currentFile.size;
+      const newSize = blob.size;
+      const diffPercent = Math.round(((oldSize - newSize) / oldSize) * 100);
+
+      resultSummary.textContent = `الحجم الجديد: ${formatBytes(newSize)}`;
+      resultSizeDiff.textContent = diffPercent > 0 ? `تم توفير ${diffPercent}% من المساحة` : `جاهز للتنزيل`;
+
+      resultBox.classList.add('visible');
+      showToast('اكتملت المعالجة بنجاح!');
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function convertImageCanvas(file, mime, quality, isCompress) {
+      const dataUrl = await readFileAsDataURL(file);
+      const img = await loadImage(dataUrl);
+      const canvas = document.createElement('canvas');
+      const scale = isCompress && quality < 0.6 ? 0.85 : 1;
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      if (mime === 'image/jpeg') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+    }
+
+    async function convertAudioToWav(file, targetSampleRate) {
+      const arrayBuffer = await file.arrayBuffer();
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const decoded = await audioCtx.decodeAudioData(arrayBuffer);
+
+      const offlineCtx = new OfflineAudioContext(
+        1,
+        Math.ceil(decoded.duration * targetSampleRate),
+        targetSampleRate
+      );
+      const source = offlineCtx.createBufferSource();
+      source.buffer = decoded;
+      source.connect(offlineCtx.destination);
+      source.start();
+      const rendered = await offlineCtx.startRendering();
+      return audioBufferToWavBlob(rendered);
+    }
+
+    function audioBufferToWavBlob(buffer) {
+      const numOfChan = buffer.numberOfChannels;
+      const length = buffer.length * numOfChan * 2 + 44;
+      const out = new ArrayBuffer(length);
+      const view = new DataView(out);
+      const channels = [];
+      let sample = 0;
+      let offset = 0;
+      let pos = 0;
+
+      function setUint16(data) { view.setUint16(pos, data, true); pos += 2; }
+      function setUint32(data) { view.setUint32(pos, data, true); pos += 4; }
+
+      setUint32(0x46464952);
+      setUint32(length - 8);
+      setUint32(0x45564157);
+      setUint32(0x20746d66);
+      setUint32(16);
+      setUint16(1);
+      setUint16(numOfChan);
+      setUint32(buffer.sampleRate);
+      setUint32(buffer.sampleRate * 2 * numOfChan);
+      setUint16(numOfChan * 2);
+      setUint16(16);
+      setUint32(0x61746164);
+      setUint32(length - pos - 4);
+
+      for (let i = 0; i < buffer.numberOfChannels; i++) {
+        channels.push(buffer.getChannelData(i));
+      }
+
+      while (pos < length) {
+        for (let i = 0; i < numOfChan; i++) {
+          sample = Math.max(-1, Math.min(1, channels[i][offset]));
+          sample = (sample < 0 ? sample * 0x8000 : sample * 0x7FFF) | 0;
+          view.setInt16(pos, sample, true);
+          pos += 2;
+        }
+        offset++;
+      }
+
+      return new Blob([out], { type: 'audio/wav' });
+    }
+
+    function captureVideoFrame(file, quality) {
+      return new Promise((resolve, reject) => {
+        const video = document.createElement('video');
+        video.preload = 'metadata';
+        video.muted = true;
+        video.playsInline = true;
+        const url = URL.createObjectURL(file);
+        video.src = url;
+
+        video.onloadeddata = () => {
+          video.currentTime = Math.min(1, video.duration / 3);
+        };
+
+        video.onseeked = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(blob => resolve(blob), 'image/jpeg', quality);
+        };
+
+        video.onerror = reject;
+      });
+    }
+
+    function compressVideoInBrowser(file, quality) {
+      return new Promise((resolve, reject) => {
+        const video = document.createElement('video');
+        const url = URL.createObjectURL(file);
+        video.src = url;
+        video.muted = true;
+        video.playsInline = true;
+
+        video.onloadedmetadata = () => {
+          const stream = video.captureStream ? video.captureStream() : video.mozCaptureStream();
+          const bitsPerSecond = Math.max(250000, Math.round(1800000 * quality));
+          const recorder = new MediaRecorder(stream, {
+            mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm',
+            videoBitsPerSecond: bitsPerSecond
+          });
+
+          const chunks = [];
+          recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+          recorder.onstop = () => {
+            URL.revokeObjectURL(url);
+            resolve(new Blob(chunks, { type: 'video/webm' }));
+          };
+
+          recorder.start();
+          video.play();
+          video.onended = () => recorder.stop();
+        };
+
+        video.onerror = reject;
+      });
+    }
+  </script>
+</body>
+</html>
