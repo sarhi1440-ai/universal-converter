@@ -11,8 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- مكتبات المعالجة داخل المتصفح -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 
   <style>
     :root {
@@ -20,7 +20,7 @@
                      radial-gradient(circle at 85% 18%, #ede9fe 0%, transparent 45%),
                      radial-gradient(circle at 50% 92%, #fce7f3 0%, transparent 45%),
                      #f8fafc;
-      --surface: rgba(255, 255, 255, 0.92);
+      --surface: rgba(255, 255, 255, 0.94);
       --surface-solid: #ffffff;
       --primary: #2563eb;
       --accent: #7c3aed;
@@ -42,15 +42,15 @@
     html, body {
       width: 100%;
       min-height: 100dvh;
-      font-family: 'IBM Plex Sans Arabic', sans-serif;
-      background: var(--bg-gradient);
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      background-image: var(--bg-gradient);
       color: var(--text-main);
       overflow-x: hidden;
       display: flex;
       flex-direction: column;
     }
 
-    /* الحاوية الرئيسية */
     main {
       flex: 1;
       display: flex;
@@ -63,11 +63,11 @@
       margin: 0 auto;
     }
 
-    /* اسم الموقع في الأعلى فقط بدون شريط */
     .site-title {
       font-size: 1.65rem;
       font-weight: 700;
       letter-spacing: -0.02em;
+      color: #1e293b;
       background: linear-gradient(135deg, #1e293b 20%, #2563eb 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -87,7 +87,6 @@
       line-height: 1.6;
     }
 
-    /* مسرح الدائرة التفاعلية */
     .hub-stage {
       position: relative;
       width: 340px;
@@ -96,7 +95,6 @@
       flex-shrink: 0;
     }
 
-    /* حلقات ديكورية متمركزة بدقة */
     .orbit-ring {
       position: absolute;
       top: 50%;
@@ -117,14 +115,13 @@
       width: 164px;
       height: 164px;
       border: 1px solid rgba(37, 99, 235, 0.1);
-      background: rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.55);
     }
 
     .hub-stage.active .orbit-ring.outer {
       border-color: rgba(37, 99, 235, 0.42);
     }
 
-    /* الزر الدائري المركزي متمركز في (50%, 50%) */
     .core-button {
       position: absolute;
       top: 50%;
@@ -138,7 +135,7 @@
       background: linear-gradient(145deg, #ffffff, #f1f5f9);
       box-shadow: 0 20px 40px -10px rgba(37, 99, 235, 0.22),
                   inset 0 2px 4px rgba(255, 255, 255, 0.95),
-                  0 0 0 6px rgba(255, 255, 255, 0.8);
+                  0 0 0 6px rgba(255, 255, 255, 0.85);
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -152,7 +149,7 @@
 
     .core-button:hover {
       transform: translate(-50%, -50%) scale(1.05);
-      box-shadow: var(--shadow-glow), 0 0 0 8px rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-glow), 0 0 0 8px rgba(255, 255, 255, 0.95);
     }
 
     .core-button:active {
@@ -191,7 +188,6 @@
       font-weight: 500;
     }
 
-    /* الأيقونات المنبثقة حول الدائرة بتباعد هندسي موحّد تماماً */
     .radial-node {
       position: absolute;
       top: 50%;
@@ -266,7 +262,6 @@
       letter-spacing: -0.01em;
     }
 
-    /* بطاقة معلومات الملف والمعالجة */
     .workspace-card {
       width: 100%;
       background: var(--surface);
@@ -352,7 +347,6 @@
       color: var(--primary);
     }
 
-    /* لوحة خيارات الأداة المختارة */
     .tool-panel {
       display: none;
       flex-direction: column;
@@ -424,7 +418,6 @@
       transform: none;
     }
 
-    /* صندوق النتيجة والتحميل */
     .result-box {
       display: none;
       flex-direction: column;
@@ -483,7 +476,6 @@
       white-space: pre-wrap;
     }
 
-    /* شريط الأقسام المدعومة أسفل الشاشة */
     .supported-strip {
       display: flex;
       flex-wrap: wrap;
@@ -498,7 +490,7 @@
       gap: 6px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid var(--border);
       font-size: 0.76rem;
       font-weight: 600;
@@ -509,7 +501,6 @@
       color: var(--primary);
     }
 
-    /* رسالة تنبيه لطيفة */
     .toast {
       position: fixed;
       bottom: 22px;
@@ -541,22 +532,18 @@
 <body>
 
   <main>
-    <!-- اسم الموقع فقط في الأعلى -->
     <h1 class="site-title">المحوّل الشامل</h1>
 
     <div class="hero-hint" id="heroHint">
       <p>اضغط على علامة الإضافة لإرفاق صورة أو مستند PDF أو صوت أو فيديو</p>
     </div>
 
-    <!-- المحور الدائري التفاعلي -->
     <div class="hub-stage" id="hubStage">
       <div class="orbit-ring outer"></div>
       <div class="orbit-ring inner"></div>
 
-      <!-- حاوية الأيقونات المنبثقة -->
       <div id="radialContainer"></div>
 
-      <!-- زر الإرفاق المركزي -->
       <button type="button" class="core-button" id="coreBtn" aria-label="إرفاق ملف">
         <div class="core-plus" id="coreIcon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
@@ -571,7 +558,6 @@
 
     <input type="file" id="fileInput" accept="image/*,application/pdf,audio/*,video/*" />
 
-    <!-- شريط الأنواع المدعومة -->
     <div class="supported-strip" id="supportedStrip">
       <span class="chip">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -591,7 +577,6 @@
       </span>
     </div>
 
-    <!-- بطاقة العمل والمعالجة -->
     <section class="workspace-card" id="workspaceCard">
       <div class="file-meta-bar">
         <div class="file-info">
@@ -604,7 +589,6 @@
         <button type="button" class="change-file-btn" id="changeFileBtn">تغيير الملف</button>
       </div>
 
-      <!-- خيارات الأداة المختارة -->
       <div class="tool-panel" id="toolPanel">
         <div class="tool-header">
           <h3 id="selectedToolTitle">اختر أداة من الدائرة أعلاه</h3>
@@ -626,7 +610,6 @@
         </button>
       </div>
 
-      <!-- النتيجة -->
       <div class="result-box" id="resultBox">
         <div class="result-stats">
           <span id="resultSummary">تمت العملية بنجاح</span>
@@ -648,9 +631,13 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+      } catch (e) {}
+    });
 
     const ICONS = {
       image: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
@@ -742,8 +729,8 @@
     }
 
     function detectCategory(file) {
-      const type = file.type.toLowerCase();
-      const name = file.name.toLowerCase();
+      const type = (file.type || '').toLowerCase();
+      const name = (file.name || '').toLowerCase();
       if (type.startsWith('image/')) return 'image';
       if (type === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
       if (type.startsWith('audio/')) return 'audio';
@@ -789,14 +776,13 @@
       renderRadialNodes(category);
     });
 
-    // توزيع هندسي متساوٍ وموحد المسافة تماماً حول مركز الدائرة (50%, 50%)
     function renderRadialNodes(category) {
       radialContainer.innerHTML = '';
       hubStage.classList.remove('active');
 
       const tools = TOOLS_BY_CATEGORY[category];
-      const radius = 118; // مسافة موحدة 118px من مركز الدائرة إلى مركز كل أداة
-      const startAngle = -90; // البدء من الأعلى تماماً
+      const radius = 118;
+      const startAngle = -90;
       const step = 360 / tools.length;
 
       tools.forEach((tool, index) => {
@@ -861,6 +847,9 @@
 
         if (currentCategory === 'image') {
           if (selectedTool.id === 'img-pdf') {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+              throw new Error('مكتبة PDF غير متاحة حالياً');
+            }
             const imgDataUrl = await readFileAsDataURL(currentFile);
             const img = await loadImage(imgDataUrl);
             const { jsPDF } = window.jspdf;
@@ -885,6 +874,9 @@
         }
 
         else if (currentCategory === 'pdf') {
+          if (!window.pdfjsLib) {
+            throw new Error('مكتبة قراءة PDF غير متاحة حالياً');
+          }
           const arrayBuffer = await currentFile.arrayBuffer();
           const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
 
@@ -914,6 +906,9 @@
             const blob = await new Promise(res => canvas.toBlob(res, mime, quality));
             presentResult(blob, `${baseName}_page1.${ext}`);
           } else if (selectedTool.id === 'compress') {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+              throw new Error('مكتبة PDF غير متاحة حالياً');
+            }
             const { jsPDF } = window.jspdf;
             let outPdf = null;
             const scale = Math.max(0.7, quality * 1.4);
@@ -963,7 +958,7 @@
 
       } catch (err) {
         console.error(err);
-        showToast('تعذرت معالجة هذا الملف، جرب ملفاً آخر أو صيغة مختلفة');
+        showToast(err.message || 'تعذرت معالجة هذا الملف، جرب ملفاً آخر أو صيغة مختلفة');
       } finally {
         executeBtn.disabled = false;
         executeBtnText.textContent = selectedTool.isCompress ? 'ضغط وتقليل المساحة الآن' : 'تنفيذ التحويل الآن';
